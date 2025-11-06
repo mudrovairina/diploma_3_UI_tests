@@ -12,23 +12,23 @@ from urls import FEED_PAGE_URL
 @allure.sub_suite("Проверка счетчиков и отображения заказов")
 class TestOrdersFeedPage:
 
-    @allure.title(
-        "Проверка увеличения счётчика «Выполнено за всё время» "
-        "после создания заказа"
+    @pytest.mark.parametrize(
+        "get_count_method, description",
+        [
+            (FeedPage.get_total_count, "total orders"),
+            (FeedPage.get_today_count, "today's orders")
+        ]
     )
+    @allure.title("Проверка увеличения счётчика после создания заказа")
     @allure.description("""
-    1. Открываем ленту заказов и получаем текущее значение счётчика (all или today).
-    2. Входим в систему.
-    3. Добавляем ингредиенты и оформляем заказ.
-    4. Закрываем модальное окно с номером заказа.
-    5. Проверяем, что счётчик увеличился.
-    """)
-    @pytest.mark.parametrize("count_type", ["all", "today"])
+        1. Открываем ленту заказов и получаем текущее значение счётчика.
+        2. Входим в систему.
+        3. Добавляем ингредиенты и оформляем заказ.
+        4. Закрываем модальное окно с номером заказа.
+        5. Проверяем, что счётчик увеличился.
+        """)
     def test_orders_counter_increases(
-            self,
-            driver,
-            user_registration,
-            count_type
+            self, driver, user_registration, get_count_method, description
     ):
         user, _ = user_registration
 
@@ -37,7 +37,7 @@ class TestOrdersFeedPage:
         feed_page = FeedPage(driver)
 
         feed_page.open(FEED_PAGE_URL)
-        count_before = feed_page.get_count(count_type)
+        count_before = get_count_method(feed_page)
 
         login_page.login_user(user)
 
@@ -54,9 +54,9 @@ class TestOrdersFeedPage:
         feed_page.open(FEED_PAGE_URL)
         count_after = feed_page.wait_until_orders_counter_increases(count_before)
 
-        with allure.step(f"Проверяем, что счётчик '{count_type}' увеличился"):
+        with allure.step(f"Проверяем, что счётчик '{description}' увеличился"):
             assert count_after > count_before, (
-                f"Счётчик «Выполнено за всё время» не увеличился: "
+                f"Счётчик '{description}' не увеличился: "
                 f"было {count_before}, стало {count_after}"
             )
 

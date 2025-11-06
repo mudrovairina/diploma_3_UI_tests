@@ -19,19 +19,12 @@ class TestMainPage:
     def test_go_to_constructor(self, driver):
         feed_page = FeedPage(driver)
         feed_page.open(FEED_PAGE_URL)
-
         feed_page.go_to_constructor()
+        constructor_visible = feed_page.is_constructor_visible()
+        current_url = feed_page.get_current_url()
 
-        assert feed_page.is_constructor_visible(), (
-            "После клика на 'Конструктор' "
-            "не появился заголовок 'Соберите бургер'"
-        )
-
-        with allure.step("Проверяем URL (если изменился)"):
-            current_url = feed_page.get_current_url()
-            assert MAIN_PAGE_URL in current_url, (
-                f"URL не соответствует ожидаемому: {current_url}"
-            )
+        assert constructor_visible, "После клика на 'Конструктор' не появился заголовок 'Соберите бургер'"
+        assert MAIN_PAGE_URL in current_url, f"URL не соответствует ожидаемому: {current_url}"
 
     @allure.title("Переход по клику на раздел «Лента заказов»")
     @allure.description(
@@ -41,19 +34,12 @@ class TestMainPage:
     def test_go_to_feed(self, driver):
         main_page = MainPage(driver)
         main_page.open(MAIN_PAGE_URL)
-
         main_page.go_to_feed()
+        feed_visible = main_page.is_feed_visible()
+        current_url = main_page.get_current_url()
 
-        assert main_page.is_feed_visible(), (
-            "После клика на 'Лента заказов' "
-            "не появился заголовок 'Лента заказов'"
-        )
-
-        with allure.step("Проверяем URL после перехода"):
-            current_url = main_page.get_current_url()
-            assert FEED_PAGE_URL in current_url, (
-                f"Ожидали URL {FEED_PAGE_URL}, но получили {current_url}"
-            )
+        assert feed_visible, "После клика на 'Лента заказов' не появился заголовок 'Лента заказов'"
+        assert FEED_PAGE_URL in current_url, f"Ожидали URL {FEED_PAGE_URL}, но получили {current_url}"
 
     @allure.title("Появление модального окна при клике на ингредиент")
     @pytest.mark.parametrize("ingredient_locator", [
@@ -65,10 +51,12 @@ class TestMainPage:
         main_page = MainPage(driver)
         main_page.open(MAIN_PAGE_URL)
 
-        assert main_page.open_ingredient_modal(
+        modal_visible = main_page.open_ingredient_modal(
             ingredient_locator,
             MainPageLocators.INGREDIENT_MODAL_TITLE
-        ), "Модальное окно ингредиента не появилось"
+        )
+
+        assert modal_visible, "Модальное окно ингредиента не появилось"
 
     @allure.title("Закрытие модального окна ингредиента кликом по крестику")
     @pytest.mark.parametrize("ingredient_locator", [
@@ -81,16 +69,18 @@ class TestMainPage:
         main_page.open(MAIN_PAGE_URL)
 
         # Открываем модальное окно
-        assert main_page.open_ingredient_modal(
+        main_page.open_ingredient_modal(
             ingredient_locator,
             MainPageLocators.INGREDIENT_MODAL_TITLE
-        ), "Модальное окно ингредиента не появилось"
+        )
 
         # Закрываем модальное окно
-        assert main_page.close_modal(
+        modal_closed = main_page.close_modal(
             MainPageLocators.MODAL_CLOSE_BUTTON,
             MainPageLocators.INGREDIENT_MODAL_TITLE
-        ), "Модальное окно не закрылось"
+        )
+
+        assert modal_closed, "Модальное окно не закрылось"
 
     @allure.title(
         "Проверка увеличения счетчика ингредиента "

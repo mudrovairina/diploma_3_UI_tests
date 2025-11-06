@@ -16,26 +16,24 @@ class FeedPage(MainPage):
     def is_constructor_visible(self):
         return self.is_visible(MainPageLocators.MAKE_BURGER_TEXT)
 
-    @allure.step("Получаем значение счётчика заказов: {count_type}")
-    def get_count(self, count_type):
-        if count_type == 'all':
-            return int(self.find(FeedPageLocators.ORDER_COUNTER_TOTAL).text)
-        elif count_type == 'today':
-            return int(self.find(FeedPageLocators.ORDER_COUNTER_TODAY).text)
-        else:
-            raise ValueError(f"Unknown count_type: {count_type}")
+    @allure.step("Получаем значение общего счётчика заказов")
+    def get_total_count(self):
+        return int(self.find(FeedPageLocators.ORDER_COUNTER_TOTAL).text)
+
+    @allure.step("Получаем значение счётчика заказов за сегодня")
+    def get_today_count(self):
+        return int(self.find(FeedPageLocators.ORDER_COUNTER_TODAY).text)
 
     @allure.step(
         "Ждём, пока счётчик «Выполнено за всё время» "
         "увеличится от {old_value}"
     )
-    def wait_until_orders_counter_increases(self, old_value):
+    def wait_until_orders_counter_increases(self, old_value, timeout=15):
         locator = FeedPageLocators.ORDER_COUNTER_TOTAL
-        default_timeout = 10
         return self.wait_for_counter_increase(
             locator,
             old_value,
-            timeout=default_timeout
+            timeout=timeout
         )
 
     @allure.step("Получаем номер последнего заказа")

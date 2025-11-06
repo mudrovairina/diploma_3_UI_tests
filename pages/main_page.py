@@ -30,8 +30,7 @@ class MainPage(BasePage):
             modal_locator,
             overlay_locator=None
     ):
-        element = self.wait_until_clickable(close_button_locator)
-        self.driver.execute_script("arguments[0].click();", element)
+        self.click(close_button_locator)
 
         if overlay_locator:
             self.wait_until_invisible(overlay_locator)

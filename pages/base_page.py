@@ -28,12 +28,9 @@ class BasePage:
         )
 
     @allure.step("Кликаем по элементу: {locator}")
-    def click(self, locator, use_js=True):
+    def click(self, locator):
         element = self.wait_until_clickable(locator)
-        if use_js:
-            self.driver.execute_script("arguments[0].click();", element)
-        else:
-            element.click()
+        self.driver.execute_script("arguments[0].click();", element)
 
     @allure.step("Скроллим до элемента: {locator}")
     def scroll_to(self, locator):
